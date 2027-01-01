@@ -1,0 +1,31 @@
+// FITNESS INTELLIGENCE: reglas locales sobre el historial. Cada recomendación explica por qué y nada cambia sin aceptar.
+import { S, W, weightNow } from '../core/store.js';
+import { X } from '../data/exercises.js';
+import { MUSCLES, MK } from '../data/options.js';
+import { weekSessions, musclesIn, exHistory, idleDays, recovery, inRange } from './stats.js';
+import { targets, STAGES, prio } from './routine.js';
+import { weekStart, addDays, ymd, daysBetween, n, avg, plural } from '../core/util.js';
+import { schedule } from './schedule.js';
+
+export function insights() {
+  const out = [], add = (id, level, title, text, act) => out.push({ id, level, title, text, act }), today = ymd(), w = weekStart(), p = S.profile;
+  const idle = idleDays(), T = targets(), all = S.sessions;
+  if (idle != null && idle >= 4 && p.days.length) add('idle:' + ymd(all[all.length - 1].start) + ':' + Math.floor(idle / 4), 'warn', `Llevas ${idle} días sin entrenar`, 'Podemos correr los entrenamientos pendientes para que retomes hoy sin perder el orden del plan.', { t: 'reflow', l: 'Reorganizar calendario' });
+  const missed = []; for (let i = 1; i <= 6; i++) { const d = addDays(today, -i); if (d < w) break; const s = schedule(d); if (s.state === 'missed') missed.push(d); }
+  if (missed.length && !(idle >= 4)) add('missed:' + missed[0], 'info', `Quedó ${plural(missed.length, 'entrenamiento pendiente', 'entrenamientos pendientes')} esta semana`, 'Si tienes un día libre, puedes recuperarlo. Si no, sigue adelante: una sesión no define tu progreso.', { t: 'recover', d: missed[0], l: 'Pasarlo al próximo día libre' });
+  if (S.plan) { const since = S.plan.stageAt || S.plan.startedAt, dn = all.filter(s => s.start >= since).length, wk = (Date.now() - since) / 6048e5; if (S.plan.stage < 2 && wk >= 2 && dn >= Math.max(4, p.days.length * 1.5)) add('stage:' + (S.plan.stage + 1), 'good', `Listo para la etapa de ${STAGES[S.plan.stage + 1].t.toLowerCase()}`, `Completaste ${dn} sesiones en esta etapa. El siguiente paso añade series y acerca el esfuerzo al objetivo.`, { t: 'stage', l: 'Subir de etapa' }); }
+  let ups = 0, flats = 0; const main = [...new Set(all.slice(-24).flatMap(s => s.ex.map(e => e.id)))].filter(id => X[id]?.comp && X[id].load);
+  for (const id of main) { const h = exHistory(id).slice(-6); if (h.length < 3 || daysBetween(h[h.length - 1].date, today) > 21) continue; const a = avg(h.slice(0, 2).map(x => x.rm)), b = avg(h.slice(-2).map(x => x.rm)), g = (b / a - 1) * 100, tag = h[h.length - 1].date;
+    if (S.recs[`up:${id}:${tag}`] || S.recs[`flat:${id}:${tag}`]) continue;
+    if (g >= 4 && ups < 2 && ++ups) add(`up:${id}:${tag}`, 'good', `Progresas en ${X[id].es.toLowerCase()}`, `Tu fuerza estimada subió ${n(g, 0)} % en las últimas ${h.length} sesiones (de ${W(a, 0)} a ${W(b, 0)}). Sigue igual.`);
+    else if (h.length >= 5 && g <= 1 && flats < 2 && ++flats) add(`flat:${id}:${tag}`, 'warn', `${X[id].es} está estancado`, `Sin cambios claros en ${h.length} sesiones. Suele funcionar bajar el peso 10 % una semana y volver a subir.`, { t: 'deload', id, l: 'Aplicar descarga de 10 %' }); }
+  const w1 = addDays(w, -7), l2 = [...weekSessions(w1), ...weekSessions(addDays(w, -14))], full = weekSessions(w1).length >= 2 && all.length >= 4;
+  if (full) { const v = musclesIn(l2); MK.forEach(m => v[m] /= weekSessions(addDays(w, -14)).length ? 2 : 1);
+    const low = MK.filter(m => T[m].goal >= 4 && prio(m) !== 'mant' && v[m] < T[m].goal * .55).sort((a, b) => v[a] / T[a].goal - v[b] / T[b].goal)[0]; if (low) add(`low:${low}:${w1}`, 'info', `${MUSCLES[low]}: poco volumen`, `Hiciste unas ${n(v[low], 1)} series por semana y tu objetivo ronda ${T[low].goal}.`, { t: 'addset', m: low, l: 'Añadir 1 serie por sesión' });
+    const hi = MK.filter(m => v[m] > T[m].max + 1).sort((a, b) => v[b] - v[a])[0]; if (hi) add(`high:${hi}:${w1}`, 'warn', `${MUSCLES[hi]}: demasiado volumen`, `Sumaste unas ${n(v[hi], 1)} series semanales, por encima de ${T[hi].max}. Más no siempre es mejor para tu nivel.`, { t: 'cutset', m: hi, l: 'Quitar 1 serie por sesión' }); }
+  if (p.days.length && all.length && daysBetween(ymd(all[0].start), today) >= 21) { const c = inRange(addDays(w, -21), addDays(w, -1)).length, plan = p.days.length * 3; if (c < plan * .55) add('cons:' + w, 'warn', 'Tu plan pide más días de los que cumples', `En tres semanas hiciste ${c} de ${plan} sesiones. Un plan más corto que sí cumplas da mejores resultados.`, { t: 'goto', v: 'setup', l: 'Ajustar días' }); else if (c >= plan * .9) add('consok:' + w, 'good', 'Constancia sobresaliente', `Cumpliste ${c} de ${plan} sesiones en tres semanas.`); }
+  const ws = S.metrics.filter(m => m.weight && daysBetween(m.date, today) <= 35); if (ws.length >= 3) { const a = ws[0], b = ws[ws.length - 1], k = Math.max(1, daysBetween(a.date, b.date) / 7), r = (b.weight - a.weight) / k, pc = r / a.weight * 100; if (daysBetween(a.date, b.date) >= 10) { if (pc < -1.05) add('fast:' + b.date, 'warn', 'Bajas de peso muy rápido', `Pierdes cerca de ${W(-r)} por semana. Un ritmo de hasta 1 % de tu peso protege mejor tu músculo: come un poco más.`, { t: 'goto', v: 'nutrition', l: 'Revisar calorías' }); else if (Math.abs(pc) >= .15) { const want = Math.sign((p.goalWeight || 0) - weightNow()); add('wt:' + b.date, p.goalWeight && Math.sign(r) === want ? 'good' : 'info', `Tu peso ${r < 0 ? 'baja' : 'sube'} ${W(Math.abs(r), 2)} por semana`, p.goalWeight ? (Math.sign(r) === want ? 'Vas en dirección a tu meta a un ritmo saludable.' : 'Es la dirección contraria a tu meta. Revisa tus calorías y tu descanso.') : 'Define un peso objetivo en tu perfil para interpretar mejor la tendencia.'); } } }
+  const rec = recovery(), sl = S.habits.filter(h => h.sleep && daysBetween(h.id, today) <= 7).map(h => h.sleep); if (sl.length >= 3 && avg(sl) < 6.3) add('sleep:' + w, 'warn', 'Duermes poco esta semana', `Promedio de ${n(avg(sl))} h. Con menos de 7 h se recupera peor: entrena, pero no fuerces récords.`); const tired = MK.filter(m => rec.m[m] < 35); if (tired.length >= 2) add('tired:' + today, 'info', 'Músculos aún fatigados', `${tired.slice(0, 3).map(m => MUSCLES[m]).join(', ')} necesitan más tiempo. Prioriza otra zona o un día suave.`);
+  return out;
+}
+export const pending = () => insights().filter(i => !S.recs[i.id]);
