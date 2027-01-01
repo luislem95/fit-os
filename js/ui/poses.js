@@ -1,6 +1,6 @@
 // Posiciones de inicio y final de cada ejercicio. X: hacia donde mira el cuerpo, Y: abajo, z: hacia los lados.
 // [caderaX, caderaY, inclinaciónTorso, manoX, manoY, tobilloX, tobilloY, { z: separación de manos, zf: de pies, H2/F2: otra mano/pie, ... }]
-const FL = 142, stand = (H, o) => [100, 80, 0, ...H, 100, FL, o];
+const FL = 142, stand = (H, o) => [100, 79.2, 0, ...H, 100, FL, o];
 export const P = {
   bench: { s: [112, 100, -90, 72, 58, 140, FL], e: [112, 100, -90, 80, 84, 140, FL, { al: .7 }], q: ['flat 56 118 110'] },
   incline: { s: [108, 108, -50, 80, 40, 138, FL], e: [108, 108, -50, 92, 68, 138, FL, { al: .7 }], q: ['pad', 'seat'] },
@@ -26,7 +26,7 @@ export const P = {
   invrow: { s: [100, 122, -75, 62, 70, 160, 140], e: [107, 109, -60, 68, 70, 160, 140, { al: .75 }], q: ['topbar 65 70'] },
   row: { s: [82, 84, 62, 119, 104, 98, FL], e: [82, 84, 62, 102, 84, 98, FL], q: [] },
   dbrow: { s: [76, 86, 74, 116, 115, 86, FL, { H2: [138, 108], F2: [64, FL] }], e: [76, 86, 74, 96, 88, 86, FL, { H2: [138, 108], F2: [64, FL] }], q: ['db', 'flat 112 164 110'] },
-  cablerow: { s: [76, 116, 10, 122, 84, 128, 110], e: [76, 116, -4, 90, 94, 128, 110], q: ['flat 56 96 126', 'cable 184 92', 'plate 134 98 130'] },
+  cablerow: { s: [72, 116, 12, 122, 82, 130, 112], e: [72, 116, -6, 86, 92, 130, 112], q: ['flat 48 92 126', 'cable 186 92', 'fplate 134 143 96'] },
   rowm: { s: [80, 104, 4, 122, 72, 108, FL], e: [80, 104, 4, 94, 78, 108, FL], q: ['seat', 'chestpad', 'lever 128 120'] },
   bandrow: { s: [86, 80, 0, 126, 52, 92, FL, { F2: [78, FL] }], e: [86, 80, -2, 94, 66, 92, FL, { F2: [78, FL] }], q: ['band 184 54'] },
   bandpull: { s: [90, 80, 4, 116, 4, 90, FL], e: [90, 80, 4, 104, 54, 90, FL, { al: .85 }], q: ['band 122 -12'] },
@@ -44,7 +44,7 @@ export const P = {
   lyingcurl: { s: [100, 100, 90, 146, 118, 38, 104, { fa: 100 }], e: [100, 100, 90, 146, 118, 60, 70, { fa: 190 }], q: ['flat 74 150 110', 'roller 69 101 -1'] },
   seatcurl: { s: [82, 100, -8, 86, 104, 144, 98, { fa: -70 }], e: [82, 100, -8, 86, 104, 106, 130, { fa: 30 }], q: ['pad', 'seat', 'roller 114 102 -1'] },
   slidecurl: { s: [88, 124, -108, 74, 138, 118, 138, { fa: -60 }], e: [92, 131, -96, 76, 138, 152, 139, { fa: -60 }], q: ['mat'] },
-  split: { s: [96, 82, 0, 97, 82, 118, FL, { F2: [68, 137] }], e: [94, 108, 2, 97, 107, 118, FL, { F2: [58, 137] }], q: [], toes2: 1 },
+  split: { s: [94, 86, 0, 95, 84, 118, FL, { F2: [62, 138] }], e: [92, 109, 2, 95, 108, 118, FL, { F2: [62, 138] }], q: [], toes2: 1 },
   bulgarian: { s: [98, 82, 6, 104, 82, 114, FL, { F2: [56, 108] }], e: [90, 106, 12, 100, 106, 114, FL, { F2: [54, 108] }], q: ['db', 'flat 30 62 114'], toes2: 1 },
   stepup: { s: [92, 84, 14, 104, 84, 122, 118, { F2: [84, FL] }], e: [120, 56, 2, 122, 56, 122, 118, { F2: [112, 116] }], q: ['db', 'box 108 152 124'] },
   rdl: { s: stand([108, 78]), e: [76, 84, 74, 113, 111, 98, FL], q: [] },
@@ -78,7 +78,7 @@ export const P = {
   woodchop: { s: [98, 80, 2, 112, 18, 100, FL, { z: -28, H2: [112, 22], z2: -32, tw: -30, zf: 17 }], e: [96, 84, 16, 126, 84, 100, FL, { z: 32, H2: [126, 82], z2: 26, tw: 34, zf: 17 }], q: ['cablel 112 -8 -70'] },
   sidebend: { s: stand([101, 79], { z: 21, H2: [99, 74], z2: -19, tt: 0 }), e: stand([101, 86], { z: 35, H2: [99, 70], z2: -14, tt: 24 }), q: ['db1'] },
   birddog: { s: [78, 110, 86, 120, FL, 46, 140, { H2: [120, FL], F2: [46, 140] }], e: [78, 110, 86, 120, FL, 46, 140, { H2: [160, 100], F2: [18, 102] }], q: ['mat'], hot2: 1 },
-  burpee: { s: stand([106, 78]), m: [[82, 122, 52, 124, FL, 100, FL], [82, 112, 74, 124, FL, 26, 137]], e: [104, 72, 0, 108, -9, 104, 134], q: [] },
+  burpee: { s: stand([106, 78]), m: [[78, 118, 58, 122, FL, 102, FL, { al: .9 }], [84, 113, 75, 126, FL, 26, 136], [78, 118, 58, 122, FL, 102, FL, { al: .9 }]], e: [104, 70, 0, 108, -9, 104, 131], q: [] },
   catcow: { s: [78, 108, 88, 120, FL, 46, 140, { arch: -9 }], e: [78, 108, 88, 120, FL, 46, 140, { arch: 7 }], q: ['mat'] },
   child: { s: [80, 108, 86, 124, FL, 48, 140], e: [66, 122, 96, 146, 140, 46, 140], q: ['mat'] },
   cobra: { s: [90, 136, 90, 128, 139, 28, 139, { al: .7 }], e: [90, 136, 48, 128, 140, 28, 139, { al: .95 }], q: ['mat'] },
@@ -102,4 +102,4 @@ export const FZ = { squat: 14, goblet: 15, bwsquat: 14, legpress: 12, hack: 12, 
 const F = ['z', 'Palmas al frente'], A = ['z', 'Palmas hacia arriba'], D = ['z', 'Palmas hacia abajo'], N = ['x', 'Palmas frente a frente'], C = ['z', 'Palmas hacia tu cuerpo'];
 export const GRIP = { bench: F, dbbench: F, incbar: F, incdb: F, chestm: F, smithbench: F, cgbench: F, ohp: F, dbohp: F, shoulderm: F, lateral: ['x', 'Palmas hacia abajo al llegar arriba'], cablelat: D, frontraise: D, reardelt: ['x', 'Palmas frente a frente'], facepull: N, pulldown: F, pullup: F, chinup: C, invrow: F, barrow: C, dbrow: N, cablerow: N, rowm: N, bandrow: N, bandpull: F, straightarm: D, shrug: N, deadlift: C, goblet: ['y', 'Sujétala por un extremo, con ambas manos'], splitsq: N, bulgarian: N, lunge: N, stepup: N, rdl: C, dbrdl: C, curl: A, dbcurl: A, hammer: ['p', 'Palmas frente a frente'], inccurl: A, cablecurl: A, preacher: A, revcurl: D, pushdown: D, ohcable: N, skull: F, kickbackt: ['p', 'Palmas hacia tu cuerpo'], wristcurl: A, farmer: N, sidebend: N, pecdeck: F, cablefly: N, dips: N, dipm: N, bandpress: D, swing: D };
 // Vista inicial (grados): -90 de frente, 0 de lado, 90 por detrás
-export const YAW = { lateral: -64, cablelat: -64, pecdeck: -58, cablefly: -58, abduct: -58, twist: -58, woodchop: -66, sidebend: -72, shrug: -60, reardelt: -52, revpec: 48, sideplank: 20, chestopen: -60, crossarm: -66, neck: -78, sidereach: -74, seatohp: -48, ohp: -48, goblet: -45, bridge: -28, hipthrust: -28, legpress: -32, plank: -28, legraise: -28, deadbug: -32, crunch: -30, superman: 30, backext: 28, birddog: -30, bike: -30, kickback: 24, cobra: -28, kneechest: -30, hipflex: -32, quadst: -30, skull: -36, walk: -32, burpee: -32, slidecurl: 26, lyingcurl: 26, seatcurl: 22, calfst: 30, calfseat: 22, calfwall: 28, hamfold: 24, child: -28, catcow: -28, invrow: -30, row: 32, dbrow: -34, pullup: 48, pulldown: 46, hangleg: -40, rdl: 30, deadlift: -35 };
+export const YAW = { bandpress: -30, pressband: -30, curl: -12, lateral: -64, cablelat: -64, pecdeck: -42, cablefly: -58, abduct: -40, twist: -34, woodchop: -66, sidebend: -72, shrug: 52, reardelt: -52, revpec: 48, sideplank: 20, chestopen: -60, crossarm: -66, neck: -78, sidereach: -74, seatohp: -48, ohp: -42, goblet: -45, bridge: -28, hipthrust: -28, legpress: -32, plank: -30, pushup: -50, kneepush: -50, incpush: -44, dips: -46, legraise: -28, deadbug: -20, crunch: -30, superman: 30, backext: 28, birddog: -30, bike: -30, kickback: 24, cobra: -28, kneechest: -30, hipflex: -32, quadst: -30, skull: -36, walk: -32, burpee: -32, slidecurl: 26, lyingcurl: 26, seatcurl: 22, calfst: 30, calfseat: 22, calfwall: 28, hamfold: 24, child: -28, catcow: -28, invrow: 52, row: 32, dbrow: 42, pullup: 48, pulldown: 46, hangleg: -40, rdl: 30, deadlift: 42 };
